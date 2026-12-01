@@ -12,7 +12,7 @@ import { getCanvasContext } from '../components/canvas.js';
 
 //draw the part of the current canvas starting at (sx, sy) and sw x sh big
 //the canvas shrinks to that size, so the result stacks with rotate/resize/filters
-function cropRegion(sx, sy, sw, sh)
+export function cropRegion(sx, sy, sw, sh)
 {
     const ctx = getCanvasContext();
     const can = getCanvas();
