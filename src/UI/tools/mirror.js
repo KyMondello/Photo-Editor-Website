@@ -1,12 +1,8 @@
 //import canvas functions
 import { getCurrentImage } from '../components/canvas.js';
 import { getCanvasContext } from '../components/canvas.js';
+import { snapshotCanvas } from '../components/canvas.js';
 
-//get button element
-const button = document.getElementById('tool-flip');
-
-//link button and function
-button.addEventListener('click', () => mirrorImage());
 
 function mirrorImage()
 {
@@ -20,6 +16,9 @@ function mirrorImage()
     //save to restore later
     ctx.save();
 
+    //take a snapshot of the current canvas
+    var copy = snapshotCanvas();
+
     //invert x coordinates
     ctx.scale(-1,1);
 
@@ -27,10 +26,22 @@ function mirrorImage()
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     //display image
-    ctx.drawImage(canvas, 0, 0, -canvas.width, canvas.height);
+    ctx.drawImage(copy, 0, 0, -canvas.width, canvas.height);
+
+    //take snapshot to save edits made to the canvas
+    snapshotCanvas();
 
     //just in case
     ctx.restore();
     
 }
+
+document.addEventListener('keydown', function (event) 
+{
+    if(event.key === "m")
+    {
+        mirrorImage();
+    }
+
+});
 
