@@ -380,9 +380,9 @@ document.addEventListener('keydown', function (event)
     }
 
     //brightness editing
-    else if(event.key === "+")
+    else if(event.key === "=")
     {
-        changeBrightness('+');
+        changeBrightness('=');
     }
 
 

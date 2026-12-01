@@ -3,11 +3,6 @@ import { getCurrentImage } from '../components/canvas.js';
 import { getCanvasContext } from '../components/canvas.js';
 import { snapshotCanvas } from '../components/canvas.js';
 
-//get button element
-//const button = document.getElementById('tool-flip');
-
-//link button and function
-//button.addEventListener('click', () => mirrorImage());
 
 function mirrorImage()
 {
