@@ -3,12 +3,15 @@
 // that the image belongs to the current user.
 
 async function readError(response, fallback) {
+    // Include the HTTP status so failures like 413 (too large) or 401 (logged out) are obvious.
+    let message = fallback;
     try {
         const data = await response.json();
-        return data.message || fallback;
+        message = data.message || fallback;
     } catch {
-        return fallback;
+        // Not JSON (e.g. Express's own error page for an oversized upload).
     }
+    return `${message} (HTTP ${response.status})`;
 }
 
 // [{ image_id, file_name }] for the logged-in user.

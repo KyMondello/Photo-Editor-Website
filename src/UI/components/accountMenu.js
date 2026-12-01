@@ -86,14 +86,42 @@ async function handleLogout() {
     }
 }
 
-// Canvas -> PNG blob with the slider filters baked in (same output as Save Locally).
-function exportBlob() {
+// The server rejects uploads over 20 MB; stay a little under that.
+const MAX_UPLOAD_BYTES = 19 * 1024 * 1024;
+
+function canvasToBlob(canvas, type, quality) {
     return new Promise((resolve, reject) => {
-        renderExport().toBlob(
+        canvas.toBlob(
             (blob) => (blob ? resolve(blob) : reject(new Error("Could not export the image."))),
-            "image/png"
+            type,
+            quality
         );
     });
+}
+
+// Canvas (slider filters baked in, same as Save Locally) -> Blob small enough to upload.
+// PNG is lossless, so try it first; full-size photos are often too big as PNG,
+// so fall back to JPEG at decreasing quality.
+async function exportBlob() {
+    const canvas = renderExport();
+
+    const png = await canvasToBlob(canvas, "image/png");
+    if (png.size <= MAX_UPLOAD_BYTES) return png;
+
+    // JPEG has no transparency: put the image on white instead of black.
+    const flat = document.createElement("canvas");
+    flat.width = canvas.width;
+    flat.height = canvas.height;
+    const flatCtx = flat.getContext("2d");
+    flatCtx.fillStyle = "#ffffff";
+    flatCtx.fillRect(0, 0, flat.width, flat.height);
+    flatCtx.drawImage(canvas, 0, 0);
+
+    for (const quality of [0.92, 0.8, 0.65, 0.5]) {
+        const jpeg = await canvasToBlob(flat, "image/jpeg", quality);
+        if (jpeg.size <= MAX_UPLOAD_BYTES) return jpeg;
+    }
+    throw new Error("This image is too large to save to your account. Try the Resize tool first.");
 }
 
 async function handleSaveToAccount() {
@@ -120,11 +148,15 @@ async function handleSaveToAccount() {
         if (currentProjectId) {
             await saveImageVersion(currentProjectId, blob);
         } else {
-            currentProjectId = await createImage(blob, `${name}.png`);
+            const extension = blob.type === "image/jpeg" ? "jpeg" : "png";
+            currentProjectId = await createImage(blob, `${name}.${extension}`);
             currentProjectName = name;
         }
         markSaved();
-        alert(`Saved "${name}" to your account.`);
+        const note = blob.type === "image/jpeg"
+            ? " It was too large for PNG, so it was saved as a JPEG."
+            : "";
+        alert(`Saved "${name}" to your account.${note}`);
     } catch (error) {
         alert(error.message || "Could not save your image.");
     } finally {
