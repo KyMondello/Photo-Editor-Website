@@ -12,7 +12,7 @@ import { getCanvasContext } from '../components/canvas.js';
 
 //draw the part of the current canvas starting at (sx, sy) and sw x sh big
 //the canvas shrinks to that size, so the result stacks with rotate/resize/filters
-function cropRegion(sx, sy, sw, sh)
+export function cropRegion(sx, sy, sw, sh)
 {
     const ctx = getCanvasContext();
     const can = getCanvas();
@@ -80,49 +80,3 @@ document.addEventListener('crop:apply', ({detail}) => {
         cropAspect(detail.aspect.w, detail.aspect.h);
     }
 });
-
-
-
-//keyboard shortcuts
-//mostly for testing purposes
-//crop by various ratios
-//testing custom crop amounts
-/*
-document.addEventListener('keydown', function (event)
-{
-    if(event.key === "1")
-    {
-        crop(1/1.5);
-    }
-
-    else if(event.key === "2")
-    {
-        crop(1/2);
-    }
-
-    else if(event.key === "3")
-    {
-        crop(2/3);
-    }
-
-    else if(event.key === "4")
-    {
-        crop(3/4);
-    }
-
-    //cropCustom showcase
-    else if(event.key === "5")
-    {
-        cropCustom(1000,1000);
-    }
-
-    else if(event.key === "6")
-    {
-        cropCustom(600,600);
-    }
-
-
-
-}
-);
-*/

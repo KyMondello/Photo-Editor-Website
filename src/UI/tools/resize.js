@@ -34,13 +34,4 @@ function resize(ratio)
     //display cropped image
     ctx.drawImage(canvas, 0,0, canvas.width ,canvas.height, x, y, canvas.width*ratio,canvas.height*ratio);
 
-document.addEventListener('keydown', function (event) 
-{
-    if(event.key === "h")
-    {
-        resize(1/2);
-    }
-
-
-});
 }

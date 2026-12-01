@@ -47,12 +47,3 @@ function changeContrast(val)
     //draw image
     ctx.putImageData(imgColor,0,0);
 }
-
-//for testing purposes, remove later
-document.addEventListener('keydown', function (event) 
-{
-    if(event.key === "o")
-    {
-        changeContrast(10);
-    }
-})

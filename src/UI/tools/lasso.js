@@ -1,14 +1,11 @@
 //lasso tool
 
 //import canvas functions
-import { getCurrentImage } from '../components/canvas.js';
+import { getCanvas, getCurrentImage } from '../components/canvas.js';
 import { snapshotCanvas } from '../components/canvas.js';
 import { getCanvasContext } from '../components/canvas.js';
-
-//Get the current image data from the canvas
-    const canvas = getCurrentImage();
-    const ctx = getCanvasContext();
-
+import { cropRegion } from './crop.js';
+    
 
 //keeping track of xy coordinates
 //idea is to use these for figuring out the selected area's...area
@@ -17,57 +14,69 @@ import { getCanvasContext } from '../components/canvas.js';
     var endX = 0;
     var endY = 0;
 
+//keeps track of whether to crop or draw image
+//CHANGE later, preferably to a button
+    var clicked = 0;
+
 //get button element
 const button = document.getElementById('tool-lasso');
 
 //link button and function
-button.addEventListener('click', () => lassoSelect(200, 200, 400, 600));
+button.addEventListener('click', () => lassoSelect(200, 200, 2000, 1000));
 
+//lasso tool
+//takes x y coordinates
+//hardcoded at the moment
 function lassoSelect(startX, startY, endX, endY)
 {
-    const canvas = getCurrentImage();
+    //increment
+    clicked += 1;
+
+   // var canvas = getCurrentImage();
     const ctx = getCanvasContext();
+    const canvas = getCurrentImage();
 
-        var copy = snapshotCanvas();
+        //make a copy of the current image
+        const copy = getCurrentImage();
 
-        //CHANGE LATER
-        ctx.strokeStyle = 'red';
-        ctx.setLineDash([5, 3]);
-        ctx.lineDashOffset = 2;
-        ctx.lineWidth = 8;
+        //if odd number of button clicks, crop down to selected area 
+        if(clicked % 2 != 0)
+        {
 
-        //early test
-        ctx.beginPath();
-        ctx.rect(startX, startY, (endX-startX), (endY-startY));
-        ctx.clip();
-        
+        //use crop tool to "select" the area
+        cropRegion(startX,startY,endX-startX,endY-startY);
 
-        //draw from start coordinates to end coordinates
-        //width and height are calculated by subtracting start coordinates from end coordinates
-        ctx.strokeRect(startX, startY, endX-startX, endY-startY);
+        //visual indication of the tool being active
+        document.documentElement.style.cursor = "zoom-in";
 
-        //reset line dash to solid
-        //otherwise highlighter will have dashes
-        ctx.setLineDash([]);
+        }
 
-        
+        //just here to see if button was clicked again
+        //replace later with the a check for button staying pressed down until clicked again?
+        else if(clicked % 2 == 0)
+        {  
+
+            //save the edits made to selected area
+            var selected = snapshotCanvas();
+
+            //resize ctx, otherwise image is cutoff
+            ctx.canvas.width = canvas.width;
+            ctx.canvas.height = canvas.height;
+
+            //draw unaltered image first, then the altered part on top
+            ctx.drawImage(copy, 0, 0, canvas.width, canvas.height);
+            ctx.drawImage(selected, startX, startY);
+
+            //save changes to canvas
+            snapshotCanvas();
+
+            //visual indication of the tool no longer being active
+            document.documentElement.style.cursor = "pointer";
+        }
 
 
 }
 
-//what it needs to do:
-//select based on mouse
-//pass mouse start coordinates in, pass in path mouse took?
-//have visual indication of the tool being active
-function lasso()
-{
-    if(!canvas)return;
-
-    //testing purposes
-    lassoSelect(100, 100, 200, 200);
-    
-
-}
 
 //track mouse movement for X & Y coordinates
 //use mousemove to constant spawn more rectangles

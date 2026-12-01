@@ -36,7 +36,7 @@ export async function uploadProject(userId, imageData, filename) {
     .from("Images")
     .upload(path, imageData, { contentType: `image/${extension}` });
 
-  if (storageError) return failure("Could not upload to storage bucket.");
+  if (storageError) { console.error("uploadProject storage:", storageError.message); return failure("Could not upload to storage bucket."); }
 
   //Add record to image table
   const { error: imageTableError } = await supabaseClient
@@ -47,7 +47,7 @@ export async function uploadProject(userId, imageData, filename) {
       user_id: userId
     });
 
-  if (imageTableError) return failure("Could not add record to images table.");
+  if (imageTableError) { console.error("uploadProject images table:", imageTableError.code, imageTableError.message); return failure("Could not add record to images table."); }
 
   //Add record to version table
   const { error: versionTableError } = await supabaseClient
@@ -58,7 +58,7 @@ export async function uploadProject(userId, imageData, filename) {
       extension: extension
     });
 
-  if (versionTableError) return failure("Could not add record to versions table.");
+  if (versionTableError) { console.error("uploadProject versions table:", versionTableError.code, versionTableError.message); return failure("Could not add record to versions table."); }
 
   return success({ imageId });
 }
