@@ -52,9 +52,6 @@ function filters(usrInput)
 
             //blue
             colorData[i+2] = colorData[i+2];
-
-            //alpha
-            colorData[i+3] = 255;
         }
 
         //setting edited data so it can be drawn
@@ -81,9 +78,6 @@ function filters(usrInput)
 
             //blue
             colorData[i+2] = colorData[i+2]+10;
-            
-            //alpha
-            colorData[i+3] = 255;
         }
 
         //setting edited data so it can be drawn
@@ -110,9 +104,6 @@ function filters(usrInput)
 
             //blue
             colorData[i+2] = colorData[i+2]*.8;
-            
-            //alpha
-            colorData[i+3] = 255;
         }
 
         //setting edited data so it can be drawn
@@ -301,9 +292,6 @@ function filters(usrInput)
 
                     //blue
                     colorData[i+2] = (colorData[i+2]+5);
-
-                    //alpha
-                    colorData[i+3] = 255;
                 }
             }
 
@@ -321,9 +309,6 @@ function filters(usrInput)
 
                     //blue
                     colorData[i+2] = (colorData[i+2]-5);
-
-                    //alpha
-                    colorData[i+3] = 255;
                 }
             }
 
