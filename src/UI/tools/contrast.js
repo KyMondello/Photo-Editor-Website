@@ -1,5 +1,5 @@
 //import canvas functions
-import { getCurrentImage } from '../components/canvas.js';
+import { getCanvas, getCurrentImage } from '../components/canvas.js';
 import { getCanvasContext } from '../components/canvas.js';
 
 //get button element
@@ -12,11 +12,12 @@ button.addEventListener('click', () => changeContrast(-10));
 function changeContrast(val)
 {
     //Get the current image data from the canvas
-    const canvas = getCurrentImage();
+    //use the canvas (not the original image) so its size after crop/rotate is respected
+    const canvas = getCanvas();
     const ctx = getCanvasContext();
 
     //preventing unseen by user errors
-    if(!canvas)return;
+    if(!getCurrentImage())return;
 
     //getting data from image
     const imgColor = ctx.getImageData(0,0,canvas.width, canvas.height);

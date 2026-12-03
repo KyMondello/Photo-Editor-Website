@@ -2,7 +2,7 @@
 
 //Grab canvas and image
 import { getCanvas, getCurrentImage } from "./canvas.js";
-import { getFilterString } from "./adjustments.js";
+import { renderAdjusted } from "./adjustments.js";
 
 const saveButton = document.getElementById('save-button');
 
@@ -10,12 +10,7 @@ const saveButton = document.getElementById('save-button');
 export function renderExport() {
     const source = getCanvas();
     const out = document.createElement('canvas');
-    out.width = source.width;
-    out.height = source.height;
-
-    const outCtx = out.getContext('2d');
-    outCtx.filter = getFilterString();
-    outCtx.drawImage(source, 0, 0);
+    renderAdjusted(source, out);
 
     return out;
 }

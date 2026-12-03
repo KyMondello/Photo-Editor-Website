@@ -146,6 +146,14 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
+/* Shows the slider-adjusted image over #photo-canvas (positioned by adjustments.js) */
+#photo-preview {
+  position: absolute;
+  pointer-events: none;   /* mouse events pass through to the canvas underneath */
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
 /* --- Properties panel (right column) --- */
 .properties-panel {
   padding: 12px;
