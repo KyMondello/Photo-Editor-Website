@@ -1,3 +1,5 @@
+import { getValues } from './adjustments.js';
+
 //UI definitions of each tool button in the toolbar. Each button has an id corresponding to its tool name, which is used to identify the tool when clicked. The buttons are styled with CSS classes for consistent appearance and layout.
 //Logic for tools lives elsewhere (in src/tools/), and the toolbar simply provides a way for users to select which tool they want to use.
 
@@ -99,6 +101,12 @@ document.addEventListener('canvas:loaded', () => {
 
 
 function createSlider(toolName, {key, label, min, max, step=1, value, unit=''}) {
+    //`value` is the default (used by double-click reset); start from the live value if there is one,
+    //so reselecting a tool does not show 0 while an adjustment is still applied
+    const defaultValue = value;
+    const current = getValues()[key];
+    if (current !== undefined) value = current;
+
     const wrapper = document.createElement('label');
     wrapper.className = 'slider-control';
     wrapper.innerHTML = `
@@ -120,13 +128,24 @@ function createSlider(toolName, {key, label, min, max, step=1, value, unit=''}) 
 
     //Double-clicking the slider resets it to its default value
     input.addEventListener('dblclick', () => {
-        input.value = value;
+        input.value = defaultValue;
         input.dispatchEvent(new Event('input')); // Trigger input event to update output and image
         input.dispatchEvent(new Event('change')); // Trigger change event for undo history
     });
     return wrapper;
 }
 
+
+//Keep visible sliders in step with the real values (undo/redo, highlighter commit, new image)
+document.addEventListener('adjustments:changed', ({detail}) => {
+    controls.querySelectorAll('input[type="range"][data-key]').forEach(input => {
+        const v = detail[input.dataset.key];
+        if (v === undefined || Number(input.value) === v) return;
+        input.value = v;
+        const output = input.closest('label')?.querySelector('output');
+        if (output) output.textContent = input.value;
+    });
+});
 
 function createFilterButton(toolName, {key,label}) {
     const button = document.createElement('button');

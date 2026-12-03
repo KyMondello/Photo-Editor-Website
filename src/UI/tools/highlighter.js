@@ -3,6 +3,7 @@
 //import canvas functions
 import { getCurrentImage } from '../components/canvas.js';
 import { getCanvasContext, getCanvas } from '../components/canvas.js';
+import { commitAdjustments } from '../components/adjustments.js';
 
 //Get the current image data from the canvas
     const canvas = getCurrentImage();
@@ -105,6 +106,9 @@ function rect(startX, startY, endX, endY)
         endX = c.ex;
         endY = c.ey;
         
+        //bake any blur/brightness/etc. into the pixels first so the box stays sharp
+        commitAdjustments();
+
         //draw from start coordinates to end coordinates
         //width and height are calculated by subtracting start coordinates from end coordinates
         ctx.strokeRect(startX, startY, endX - startX, endY - startY);
