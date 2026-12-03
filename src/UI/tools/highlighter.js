@@ -42,7 +42,7 @@ button.addEventListener('click', highlighter());
 
 
 //trying to get the coordinates of the mouse click, in reference to the canvas and not the whole page
-function trueCoordinates(x, y,ex,ey)
+export function trueCoordinates(x, y,ex,ey)
 {
     const canvas = getCanvas(); //Kylie's change: get the canvas element from the canvas.js file
 
@@ -83,8 +83,7 @@ function rect(startX, startY, endX, endY)
 
     const ctx = getCanvasContext();
 
-        //CHANGE LATER
-        //Reuse these vars for highlighter
+        //settings for highlighter
         ctx.strokeStyle = currentColor;
         ctx.lineWidth = 8;
 
